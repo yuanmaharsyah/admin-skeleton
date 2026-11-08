@@ -103,6 +103,20 @@ describe('bin/release', function (): void {
         expectRefusal(runScript(releaseRepo()['repo'], 'release', [$version, '--dry-run']), 'usage: composer release');
     })->with(['1.0', 'v1.0.0', '1.0.0-beta', '']);
 
+    it('refuses to release from another repository than the public one', function (): void {
+        $repo = releaseRepo()['repo'];
+        releaseGit($repo, 'remote', 'add', 'origin', 'git@github.com:yuanmaharsyah/yuan-admin-boiler-plate.git');
+
+        expectRefusal(runScript($repo, 'release', ['1.0.0', '--dry-run']), 'release from the public repository');
+    });
+
+    it('releases from the public repository', function (string $origin): void {
+        $repo = releaseRepo()['repo'];
+        releaseGit($repo, 'remote', 'add', 'origin', $origin);
+
+        expect(runScript($repo, 'release', ['1.0.0', '--dry-run'])->successful())->toBeTrue();
+    })->with(['git@github.com:yuanmaharsyah/admin-boilerplate.git', 'https://github.com/yuanmaharsyah/admin-boilerplate']);
+
     it('refuses a dirty tree', function (): void {
         $repo = releaseRepo()['repo'];
         file_put_contents("{$repo}/stray.txt", 'x');
@@ -155,9 +169,9 @@ describe('bin/release', function (): void {
 
         expect($result->successful())->toBeTrue()
             ->and($result->output())->toContain(
-                'would run: git subtree split --prefix=packages/admin-core',
-                'would run: git push admin-core <split commit>:refs/heads/main',
-                'would run: git push admin-core <split commit>:refs/tags/v1.0.0',
+                'would publish: packages/admin-core/ at HEAD on top of admin-core main',
+                'would run: git push admin-core <package snapshot>:refs/heads/main',
+                'would run: git push admin-core <package snapshot>:refs/tags/v1.0.0',
                 'would publish: skeleton/ at HEAD with bin/skeleton-composer.php 1.0.0',
                 'would run: git push admin-skeleton <skeleton snapshot>:refs/heads/main',
                 'would run: git push admin-skeleton <skeleton snapshot>:refs/tags/v1.0.0',
@@ -176,7 +190,7 @@ describe('bin/release', function (): void {
         expect(Process::path($remote)->run(['git', 'show-ref'])->output())->toBe('');
     });
 
-    it('pushes the split package and the skeleton snapshot and tags all three repos', function (): void {
+    it('pushes the package and skeleton snapshots and tags all three repos', function (): void {
         ['repo' => $repo, 'remote' => $remote, 'skeleton' => $skeleton] = releaseRepo();
 
         expect(runScript($repo, 'release', ['1.0.0', '--yes'])->throw()->output())->toContain('Released yuanmaharsyah/admin-core v1.0.0')
@@ -194,8 +208,8 @@ describe('bin/release', function (): void {
             ->and(implode("\n", $composer['scripts']['post-create-project-cmd']))->toContain('admin:remove-demo', 'boost:install', 'key:generate');
     });
 
-    it('stacks each skeleton release on the previous one', function (): void {
-        ['repo' => $repo, 'skeleton' => $skeleton] = releaseRepo();
+    it('stacks each package and skeleton release on the previous one', function (): void {
+        ['repo' => $repo, 'remote' => $remote, 'skeleton' => $skeleton] = releaseRepo();
         runScript($repo, 'release', ['1.0.0', '--yes'])->throw();
 
         file_put_contents("{$repo}/packages/admin-core/CHANGELOG.md", str_replace('## [Unreleased]', "## [Unreleased]\n\n## [1.1.0] - 2026-11-01\n\n- More.", RELEASE_CHANGELOG));
@@ -203,6 +217,7 @@ describe('bin/release', function (): void {
         runScript($repo, 'release', ['1.1.0', '--yes'])->throw();
 
         expect(releaseGit($skeleton, 'rev-parse', 'main^'))->toBe(releaseGit($skeleton, 'rev-parse', 'v1.0.0^{commit}'))
+            ->and(releaseGit($remote, 'rev-parse', 'main^'))->toBe(releaseGit($remote, 'rev-parse', 'v1.0.0^{commit}'))
             ->and(json_decode(releaseGit($skeleton, 'show', 'main:composer.json'), true)['require']['yuanmaharsyah/admin-core'])->toBe('^1.1');
     });
 });
