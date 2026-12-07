@@ -76,7 +76,7 @@ it('keeps the current session when users change their own password', function ()
 it('lets a revoked session reach logout', function (): void {
     revokeAsAnotherAdmin(signedInThroughFortify());
 
-    post(route('logout'))->assertRedirect('/');
+    post(route('logout'))->assertRedirect(route('login'));
     assertGuest();
 });
 

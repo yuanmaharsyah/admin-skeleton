@@ -69,4 +69,9 @@ return [
 
     ],
 
+    // Page data in the browser history is encrypted, and the key is dropped on sign-out
+    // (App\Http\Responses\LogoutResponse), so Back after signing out shows nothing.
+    'history' => [
+        'encrypt' => (bool) env('INERTIA_ENCRYPT_HISTORY', true),
+    ],
 ];

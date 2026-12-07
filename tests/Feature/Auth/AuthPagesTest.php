@@ -137,3 +137,9 @@ it('refuses a new password equal to the current one', function (): void {
         'password_confirmation' => 'SamaSaja12345',
     ])->assertSessionHasErrors(['password' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.']);
 });
+
+it('sends a signed-in user away from the guest pages to the landing route, never to the public home', function (string $route): void {
+    actingAs(User::factory()->create());
+
+    get(route($route))->assertRedirect(route('admin-core.home'));
+})->with(['login', 'register', 'password.request', 'two-factor.login']);
