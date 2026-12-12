@@ -1,4 +1,5 @@
 import { AdminLayout } from '@admin-core/layouts/AdminLayout';
+import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { logout } from '@/routes';
 import { index as downloads } from '@/routes/account/downloads';
@@ -11,8 +12,11 @@ export default function ProjectAdminLayout({
 }: {
     children: ReactNode;
 }) {
+    const { open_work } = usePage().props;
+
     return (
         <AdminLayout
+            work={open_work}
             links={{
                 profile: editProfile(),
                 changePassword: editPassword(),

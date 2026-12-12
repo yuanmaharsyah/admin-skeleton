@@ -546,6 +546,15 @@ children: Yuan.AdminCore.Data.MenuChildData[],
 export type NoAccessPageData = {
 logout_href: string,
 };
+export type OpenWorkData = {
+items: Yuan.AdminCore.Data.OpenWorkItemData[],
+};
+export type OpenWorkItemData = {
+label: string,
+count: number,
+url: string,
+detail: string | null,
+};
 export type OptionData = {
 value: string,
 label: string,

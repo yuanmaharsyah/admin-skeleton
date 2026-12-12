@@ -11,6 +11,8 @@ declare module '@inertiajs/core' {
             menu: Yuan.AdminCore.Data.MenuGroupData[];
             app: Yuan.AdminCore.Data.AppData;
             downloads: Yuan.AdminCore.Data.DownloadsData;
+            // The header bell; shared only when this project's HandleInertiaRequests adds it.
+            open_work?: Yuan.AdminCore.Data.OpenWorkData;
             // Page prop, present on pages that pass it (frontend-behavior §3).
             breadcrumbs?: Yuan.AdminCore.Data.BreadcrumbsData;
         };
